@@ -4,7 +4,7 @@ Break your AWS app on purpose, safely, before production does it for you.
 
 This repo holds ready-to-run **AWS Fault Injection Service (FIS)** experiment templates, one runbook per experiment, and a simple game-day guide. Every experiment starts from a written hypothesis, targets only tagged resources, and stops itself when a CloudWatch alarm fires.
 
-> Companion to the article **"Your AWS App Is Not Resilient Until You've Broken It On Purpose"** by Vibe Charon (Break It With Vibe).
+> Companion to the article **["Your AWS App Is Not Resilient Until You've Broken It On Purpose"](https://medium.com/@vibe.charan/your-aws-app-is-not-resilient-until-youve-broken-it-on-purpose-48995ac82476)** by Vibe Charon ([Break It With Vibe](https://breakitwithvibe.vercel.app)).
 
 ## Experiments
 
