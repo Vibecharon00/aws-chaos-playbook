@@ -1,0 +1,46 @@
+{
+  "description": "Add 3 s startup delay to 50% of invocations of a tagged Lambda for 10 minutes",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "Fn": {
+      "resourceType": "aws:lambda:function",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "COUNT(1)"
+    }
+  },
+  "actions": {
+    "AddDelay": {
+      "actionId": "aws:lambda:invocation-add-delay",
+      "parameters": {
+        "duration": "PT10M",
+        "invocationPercentage": "50",
+        "startupDelayMilliseconds": "3000"
+      },
+      "targets": {
+        "Functions": "Fn"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "lambda-latency",
+    "Project": "aws-chaos-playbook"
+  }
+}

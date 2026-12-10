@@ -1,0 +1,42 @@
+{
+  "description": "Stop 50% of tasks of a tagged ECS service",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "ServiceTasks": {
+      "resourceType": "aws:ecs:task",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "PERCENT(50)"
+    }
+  },
+  "actions": {
+    "StopTasks": {
+      "actionId": "aws:ecs:stop-task",
+      "parameters": {},
+      "targets": {
+        "Tasks": "ServiceTasks"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "ecs-task-stop",
+    "Project": "aws-chaos-playbook"
+  }
+}

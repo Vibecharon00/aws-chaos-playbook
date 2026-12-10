@@ -1,0 +1,53 @@
+{
+  "description": "Deny all traffic in and out of the subnets in one AZ for 10 minutes",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "AzSubnets": {
+      "resourceType": "aws:ec2:subnet",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "ALL",
+      "filters": [
+        {
+          "path": "AvailabilityZone",
+          "values": [
+            "${TARGET_AZ}"
+          ]
+        }
+      ]
+    }
+  },
+  "actions": {
+    "DisruptAZ": {
+      "actionId": "aws:network:disrupt-connectivity",
+      "parameters": {
+        "scope": "all",
+        "duration": "PT10M"
+      },
+      "targets": {
+        "Subnets": "AzSubnets"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "az-network-blackout",
+    "Project": "aws-chaos-playbook"
+  }
+}

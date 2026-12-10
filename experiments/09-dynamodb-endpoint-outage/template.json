@@ -1,0 +1,45 @@
+{
+  "description": "Block traffic to the regional DynamoDB endpoint from tagged subnets for 5 minutes",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "AppSubnets": {
+      "resourceType": "aws:ec2:subnet",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "ALL"
+    }
+  },
+  "actions": {
+    "BlockDynamo": {
+      "actionId": "aws:network:disrupt-connectivity",
+      "parameters": {
+        "scope": "dynamodb",
+        "duration": "PT5M"
+      },
+      "targets": {
+        "Subnets": "AppSubnets"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "dynamodb-endpoint-outage",
+    "Project": "aws-chaos-playbook"
+  }
+}

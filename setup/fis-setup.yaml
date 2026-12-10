@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: IAM role and log group for the AWS Chaos Playbook FIS experiments
+Resources:
+  FisLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/fis/experiments
+      RetentionInDays: 30
+  FisRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: chaos-playbook-fis-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: fis.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref AWS::AccountId }
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSFaultInjectionSimulatorEC2Access
+        - arn:aws:iam::aws:policy/service-role/AWSFaultInjectionSimulatorECSAccess
+        - arn:aws:iam::aws:policy/service-role/AWSFaultInjectionSimulatorRDSAccess
+        - arn:aws:iam::aws:policy/service-role/AWSFaultInjectionSimulatorNetworkAccess
+        - arn:aws:iam::aws:policy/service-role/AWSFaultInjectionSimulatorSSMAccess
+      Policies:
+        - PolicyName: fis-extra
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogDelivery, logs:PutResourcePolicy, logs:DescribeResourcePolicies, logs:DescribeLogGroups]
+                Resource: '*'
+              - Sid: Lambda
+                Effect: Allow
+                Action: [lambda:GetFunction, lambda:ListFunctions, tag:GetResources, s3:PutObject, s3:GetObject, s3:ListBucket]
+                Resource: '*'
+              - Sid: ApiFaults
+                Effect: Allow
+                Action: [fis:InjectApiThrottleError, fis:InjectApiInternalError, fis:InjectApiUnavailableError]
+                Resource: '*'
+              - Sid: Alarms
+                Effect: Allow
+                Action: [cloudwatch:DescribeAlarms]
+                Resource: '*'
+Outputs:
+  FisRoleArn:
+    Value: !GetAtt FisRole.Arn

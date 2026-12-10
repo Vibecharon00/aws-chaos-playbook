@@ -1,0 +1,42 @@
+{
+  "description": "Force a failover of a tagged Aurora cluster",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "DbCluster": {
+      "resourceType": "aws:rds:cluster",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "COUNT(1)"
+    }
+  },
+  "actions": {
+    "FailoverCluster": {
+      "actionId": "aws:rds:failover-db-cluster",
+      "parameters": {},
+      "targets": {
+        "Clusters": "DbCluster"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "aurora-failover",
+    "Project": "aws-chaos-playbook"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "description": "Run 90% CPU stress for 5 minutes on 1 tagged instance via SSM",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "AppInstances": {
+      "resourceType": "aws:ec2:instance",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "COUNT(1)",
+      "filters": [
+        {
+          "path": "State.Name",
+          "values": [
+            "running"
+          ]
+        }
+      ]
+    }
+  },
+  "actions": {
+    "CpuStress": {
+      "actionId": "aws:ssm:send-command",
+      "parameters": {
+        "documentArn": "arn:aws:ssm:${AWS_REGION}::document/AWSFIS-Run-CPU-Stress",
+        "documentParameters": "{\"DurationSeconds\":\"300\",\"LoadPercent\":\"90\",\"InstallDependencies\":\"True\"}",
+        "duration": "PT6M"
+      },
+      "targets": {
+        "Instances": "AppInstances"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "ec2-cpu-stress",
+    "Project": "aws-chaos-playbook"
+  }
+}

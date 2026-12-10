@@ -1,0 +1,53 @@
+{
+  "description": "Stop one tagged EC2 instance in an ASG and restart it after 10 minutes",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "AppInstances": {
+      "resourceType": "aws:ec2:instance",
+      "resourceTags": {
+        "ChaosReady": "true"
+      },
+      "selectionMode": "COUNT(1)",
+      "filters": [
+        {
+          "path": "State.Name",
+          "values": [
+            "running"
+          ]
+        }
+      ]
+    }
+  },
+  "actions": {
+    "StopOneInstance": {
+      "actionId": "aws:ec2:stop-instances",
+      "parameters": {
+        "startInstancesAfterDuration": "PT10M",
+        "completeIfInstancesTerminated": "true"
+      },
+      "targets": {
+        "Instances": "AppInstances"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "ec2-instance-stop",
+    "Project": "aws-chaos-playbook"
+  }
+}

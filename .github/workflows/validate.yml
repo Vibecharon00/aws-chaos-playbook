@@ -1,0 +1,11 @@
+name: validate
+on: [push, pull_request]
+jobs:
+  json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Templates are valid JSON
+        run: for f in experiments/*/template.json; do jq empty "$f" && echo "ok $f"; done
+      - name: Script lint
+        run: shellcheck scripts/*.sh

@@ -1,0 +1,47 @@
+{
+  "description": "Return throttling errors on 50% of EC2 API calls made by a tagged IAM role for 5 minutes",
+  "roleArn": "${FIS_ROLE_ARN}",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "${STOP_ALARM_ARN}"
+    }
+  ],
+  "targets": {
+    "AppRole": {
+      "resourceType": "aws:iam:role",
+      "resourceArns": [
+        "${APP_ROLE_ARN}"
+      ],
+      "selectionMode": "ALL"
+    }
+  },
+  "actions": {
+    "Throttle": {
+      "actionId": "aws:fis:inject-api-throttle-error",
+      "parameters": {
+        "service": "ec2",
+        "operations": "DescribeInstances,DescribeVolumes",
+        "percentage": "50",
+        "duration": "PT5M"
+      },
+      "targets": {
+        "Roles": "AppRole"
+      }
+    }
+  },
+  "logConfiguration": {
+    "logSchemaVersion": 2,
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:${AWS_REGION}:${ACCOUNT_ID}:log-group:/aws/fis/experiments:*"
+    }
+  },
+  "experimentOptions": {
+    "accountTargeting": "single-account",
+    "emptyTargetResolutionMode": "fail"
+  },
+  "tags": {
+    "Name": "api-throttling",
+    "Project": "aws-chaos-playbook"
+  }
+}
